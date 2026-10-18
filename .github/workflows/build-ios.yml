@@ -37,9 +37,12 @@ jobs:
           flutter --version
           flutter pub get
 
-      - name: Install Codemagic CLI tools & Python
+      - name: Install Codemagic CLI tools (Signed Mode)
+        if: ${{ inputs.build_mode == 'signed' && env.BUILD_CERTIFICATE_BASE64 != '' }}
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
         run: |
-          pip3 install --upgrade codemagic-cli-tools
+          pip3 install --break-system-packages --upgrade codemagic-cli-tools
 
       # Optional signed build if Apple Developer secrets are configured
       - name: Set up iOS Signing (Signed Mode)
