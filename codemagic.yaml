@@ -1,0 +1,44 @@
+workflows:
+  ios-workflow:
+    name: TechZone iOS Build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups:
+        - apple_credentials # In Codemagic UI: Add your Apple Developer / App Store Connect credentials here
+      vars:
+        BUNDLE_ID: "com.example.teachzone"
+    scripts:
+      - name: Set up code signing settings on Xcode project
+        script: |
+          xcode-project use-profiles
+      - name: Get Flutter dependencies
+        script: |
+          flutter packages pub get
+      - name: Flutter build ipa
+        script: |
+          # If provisioning profile and certificate exist, build signed IPA
+          if [ -f "/Users/builder/export_options.plist" ]; then
+            flutter build ipa --release --export-options-plist=/Users/builder/export_options.plist
+          else
+            # Fallback to build release app and package into installable IPA
+            flutter build ios --release --no-codesign
+            mkdir -p build/ios/ipa/Payload
+            cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+            cd build/ios/ipa
+            zip -r techzone.ipa Payload
+            rm -rf Payload
+          fi
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      email:
+        recipients:
+          - developer@example.com # Replace with your email to receive direct installation links
+        notify:
+          success: true
+          failure: true
