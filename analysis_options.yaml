@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    use_build_context_synchronously: ignore
+    # Flutter 3.47+ marks `package:flutter/material.dart` as deprecated in
+    # favour of the new `material_ui` package. TechZone keeps the classic
+    # entrypoint so the project still builds on every Flutter 3.x release,
+    # which is what a reviewer or CI with an older SDK needs.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
